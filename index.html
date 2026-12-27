@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Портрет у Вічності — Металокераміка та анодований алюміній</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1e232c;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #d4a857;
+      --accent-2: #b88a3a;
+      --border: #2a303c;
+      --warn: #e67e22;
+      --ok: #2ecc71;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #12151b;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 14px 0; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-box { width: 48px; height: 58px; display: grid; place-items: center; flex-shrink: 0; }
+    .brand-title { font-weight: 700; font-size: 18px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 14px;
+      padding: 6px 10px; border-radius: 8px;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--panel); }
+
+    section { padding: 32px 0; }
+    h1, h2, h3 { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .warn-text { color: var(--warn); font-size: 13px; margin-top: 8px; }
+    .ok-text { color: var(--ok); font-size: 13px; }
+
+    .grid-products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .price { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .badge {
+      display: inline-block; font-size: 11px; padding: 3px 8px;
+      border-radius: 999px; background: var(--panel-2); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    button, .btn {
+      cursor: pointer; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; font-size: 14px; font-weight: 600;
+      background: var(--panel-2); color: var(--text); display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary, .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    button.primary:hover, .btn.primary:hover { background: var(--accent-2); }
+    button.small, .btn.small { padding: 6px 10px; font-size: 12px; }
+
+    .order-layout {
+      display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 960px) { .order-layout { grid-template-columns: 1fr; } }
+    .box {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 16px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 14px; font-family: inherit;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+    .seg button.active { background: var(--accent); color: #111; border-color: var(--accent); }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px; border-radius: 12px; background: var(--panel-2);
+      border: 1px solid var(--border); margin-top: 10px;
+    }
+    .check-row input[type="checkbox"] { width: auto; transform: scale(1.2); margin-top: 3px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Кошик */
+    .cart-list { display: flex; flex-direction: column; gap: 10px; }
+    .cart-item {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+      display: flex; justify-content: space-between; gap: 12px; align-items: flex-start;
+    }
+    .cart-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .qty-badge { min-width: 24px; text-align: center; font-weight: 700; }
+
+    /* Живий макет */
+    .preview-stage {
+      background: #0b0d10; border: 1px dashed var(--border);
+      border-radius: 14px; padding: 20px; min-height: 300px;
+      display: grid; place-items: center;
+    }
+    .mock {
+      background: #1b1f27; border: 2px solid #485063; color: #f4f6fa;
+      padding: 14px; position: relative; overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: flex; gap: 12px; align-items: center;
+    }
+    .mock.oval { width: 205px; height: 275px; border-radius: 50%; flex-direction: column; justify-content: center; padding: 10px; background: #f5f5f5; color: #111; border-color: #c89d4c; }
+    .mock.rect-18x24-h { width: 340px; max-width: 100%; height: 225px; border-radius: 8px; flex-direction: column; justify-content: center; }
+    .mock.rect-20x30-h { width: 350px; max-width: 100%; height: 230px; border-radius: 8px; flex-direction: column; justify-content: center; }
+    .mock.rect-18x24-h.split, .mock.rect-20x30-h.split { flex-direction: row; }
+    .mock.rect-30x40-v { width: 235px; height: 315px; border-radius: 6px; flex-direction: column; padding: 8px; }
+    .mock.rect-30x60-v { width: 225px; height: 400px; border-radius: 6px; flex-direction: column; }
+    .mock img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+    .mock.oval img { border-radius: 50%; }
+    .mock.bw img { filter: grayscale(100%) contrast(1.08); }
+    .mock .photo-slot {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      background: #262c37; color: var(--muted); border-radius: 6px; font-size: 12px; overflow: hidden;
+    }
+    .mock.rect-18x24-h.split .photo-slot, .mock.rect-20x30-h.split .photo-slot { width: 42%; height: 100%; }
+    .mock.rect-18x24-h:not(.split) .photo-slot, .mock.rect-20x30-h:not(.split) .photo-slot { height: 55%; }
+    .mock.rect-30x60-v .photo-slot { height: 64%; }
+    .mock .text-slot { width: 100%; white-space: pre-line; text-align: center; font-size: 13px; line-height: 1.35; }
+    .mock.rect-18x24-h.split .text-slot, .mock.rect-20x30-h.split .text-slot { width: 58%; text-align: left; }
+
+    /* Галерея */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .g-item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; position: relative; }
+    .g-item img { width: 100%; height: 180px; object-fit: cover; display: block; cursor: pointer; }
+    .g-meta { padding: 10px 12px; font-size: 13px; }
+    .g-del { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 0; border-radius: 50%; background: rgba(0,0,0,0.72); color: #fff; }
+    .summary-line { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; font-size: 14px; }
+    .total { font-size: 20px; font-weight: 800; color: var(--accent); border-top: 1px solid var(--border); padding-top: 10px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; place-items: center; z-index: 50; padding: 20px; }
+    .modal.open { display: grid; }
+    .modal img { max-width: 92vw; max-height: 85vh; border-radius: 12px; }
+    footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--muted); font-size: 13px; }
+    .footer-inner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .contact-links { margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .contact-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .contact-links a:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <div class="logo-box" id="headerLogo"></div>
+        <div>
+          <div class="brand-title">Портрет у Вічності</div>
+          <div class="brand-sub">Металокераміка та анодований алюміній</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#catalog">Каталог</a>
+        <a href="#order">Конструктор і кошик (<span id="navCartCount">0</span>)</a>
+        <a href="#portfolio">Зразки робіт</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="catalog">
+      <div class="wrap">
+        <h1>Каталог виробів</h1>
+        <p class="muted">Можна зібрати комплект у кошику (наприклад, овал + табличка). Таблички — горизонтально, овал і портрети 30×40 / 30×60 — вертикально.</p>
+        <div class="grid-products" id="productList"></div>
+      </div>
+    </section>
+
+    <section id="order">
+      <div class="wrap order-layout">
+        <div>
+          <div class="box">
+            <h2>1. Конструктор позиції</h2>
+            <div id="layoutSwitchWrap">
+              <label>Варіант оформлення</label>
+              <div class="seg" id="layoutSwitch"></div>
+            </div>
+            <div id="photoWrap">
+              <label>Фото для позиції (до 10 МБ)</label>
+              <input type="file" id="photoInput" accept="image/*" />
+            </div>
+            <div id="textWrap">
+              <label>Текст по набору (ПІБ, дати, епітафія)</label>
+              <textarea id="orderText" placeholder="Наприклад:&#10;Іваненко Петро Миколайович&#10;1958 — 2024"></textarea>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="primary" id="addToCartBtn">Додати позицію в кошик</button>
+              <span id="addCartStatus" class="ok-text"></span>
+            </div>
+          </div>
+
+          <div class="box">
+            <h2>2. Отримання або встановлення комплекту</h2>
+            <div class="check-row">
+              <input type="checkbox" id="installToggle" />
+              <div>
+                <strong>Послуга встановлення на кладовищі з фотозвітом (за комплект)</strong>
+                <div class="muted" style="font-size:12px;">
+                  1000 грн у межах м. Сміла; поза містом +15 грн/км в обидва боки (туди й назад, до 30 км від Сміли).
+                </div>
+              </div>
+            </div>
+
+            <div id="installFields" class="hidden">
+              <label>Зона монтажу</label>
+              <select id="installZone">
+                <option value="city">У межах м. Сміла (1000 грн)</option>
+                <option value="outside">Поза містом (1000 грн + 15 грн/км в обидва боки, до 30 км)</option>
+              </select>
+              <div id="kmWrap" class="hidden">
+                <label>Відстань від Сміли в один бік (км, макс. 30)</label>
+                <input type="number" id="installKm" min="1" max="30" step="1" value="10" />
+                <div id="roundTripHint" class="muted" style="font-size:12px; margin-top:6px;"></div>
+              </div>
+              <div id="kmWarning" class="warn-text hidden"></div>
+              <label>Назва кладовища та населений пункт</label>
+              <input type="text" id="cemeteryName" placeholder="Напр. Центральне кладовище, м. Сміла" />
+              <label>Сектор, ряд, орієнтир або номер могили</label>
+              <input type="text" id="cemeterySpot" placeholder="Напр. Сектор 4, біля центральної алеї" />
+              <div class="check-row">
+                <input type="checkbox" id="photoReport" checked disabled />
+                <span>Фотозвіт після монтажу у Viber / Telegram (входить у послугу)</span>
+              </div>
+            </div>
+
+            <div id="deliveryWrap">
+              <label>Спосіб отримання комплекту</label>
+              <div class="seg" id="deliveryMode">
+                <button type="button" class="active" data-mode="pickup">У пункті видачі</button>
+                <button type="button" data-mode="mail">Доставка поштою</button>
+              </div>
+
+              <div id="pickupBox">
+                <label>Оберіть найближчий пункт видачі</label>
+                <select id="pickupSelect"></select>
+              </div>
+
+              <div id="mailBox" class="hidden">
+                <label>Поштовий оператор</label>
+                <select id="carrierSelect">
+                  <option value="Нова Пошта">Нова Пошта</option>
+                  <option value="Укрпошта">Укрпошта</option>
+                </select>
+                <div class="two-col">
+                  <div>
+                    <label>Місто / область</label>
+                    <input type="text" id="mailCity" placeholder="Напр. Черкаси" />
+                  </div>
+                  <div>
+                    <label>Відділення / поштомат / індекс</label>
+                    <input type="text" id="mailBranch" placeholder="Напр. Відділення №5" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="box">
+            <h2>3. Оплата та контакти</h2>
+            <label>Спосіб оплати за замовлення</label>
+            <select id="paymentSelect"></select>
+            <div class="muted" style="font-size:12px; margin-top:6px;">
+              Для комбінованих замовлень та монтажу фінальні реквізити або суму передоплати підтверджує майстер після перевірки макетів.
+            </div>
+            <div class="two-col">
+              <div>
+                <label>Ваше ім'я</label>
+                <input type="text" id="clientName" placeholder="Олександр" />
+              </div>
+              <div>
+                <label>Телефон або Viber / Telegram</label>
+                <input type="text" id="clientPhone" placeholder="+380..." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="box">
+            <h2>Живий макет поточної позиції</h2>
+            <div class="preview-stage">
+              <div id="mockCard" class="mock oval">
+                <div class="photo-slot" id="mockPhoto">Фото</div>
+                <div class="text-slot" id="mockText"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h2 style="margin:0;">Кошик</h2>
+              <button type="button" class="small" id="clearCartBtn">Очистити</button>
+            </div>
+            <div class="cart-list" id="cartList" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="box">
+            <h2>Підсумок та оформлення</h2>
+            <div class="summary-line"><span>Позицій у кошику:</span><strong id="sumCount">0</strong></div>
+            <div class="summary-line"><span>Вартість виробів:</span><span id="sumItemsPrice">0 грн</span></div>
+            <div class="summary-line"><span>Отримання:</span><span id="sumDelivery">—</span></div>
+            <div class="summary-line"><span>Встановлення (комплект):</span><span id="sumInstall">0 грн</span></div>
+            <div class="summary-line total"><span>Разом:</span><span id="sumTotal">0 грн</span></div>
+
+            <label>Готовий текст заявки (для Viber / Telegram)</label>
+            <textarea id="orderOutput" readonly></textarea>
+            <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; align-items:center;">
+              <button class="primary" id="submitOrderBtn" type="button">Надіслати замовлення</button>
+              <button id="copyBtn" type="button">Скопіювати замовлення</button>
+              <a id="folderLink" class="btn small hidden" target="_blank" rel="noopener">Відкрити папку</a>
+            </div>
+            <div id="submitStatus" class="muted" style="margin-top:8px; font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="portfolio">
+      <div class="wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h2>Зразки робіт</h2>
+            <p class="muted">Фото з галереї зберігаються у вашому браузері (localStorage).</p>
+          </div>
+          <label class="btn primary" style="margin:0;">
+            + Додати фото роботи
+            <input type="file" id="addPortfolioInput" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+
+        <div class="filters" id="portfolioFilters">
+          <button type="button" class="small active" data-cat="all">Усі</button>
+          <button type="button" class="small" data-cat="ceramic">Металокераміка</button>
+          <button type="button" class="small" data-cat="alu">Анодований алюміній</button>
+        </div>
+
+        <div class="gallery" id="galleryGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" alt="Зразок роботи" />
+  </div>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="logo-box" id="footerLogo" style="width:36px; height:44px;"></div>
+      <div>
+        <div><strong>Портрет у Вічності</strong> — Металокераміка та анодований алюміній.</div>
+        <div class="contact-links">
+          <a href="tel:+380731006080">+380 73 100 60 80</a>
+          <a href="viber://chat?number=%2B380731006080">Viber</a>
+          <a href="https://t.me/+380731006080" target="_blank" rel="noopener">Telegram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ================= НАЛАШТУВАННЯ =================
+    const ORDER_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxbJVSU_F4ROBSBwCyZ2gqawgH2Afq5LISb0fURfC1TPj2g7xks-7wzgNWaYFS_khBqKA/exec'; // Вставте ваш URL веб-додатка (/exec)
+    const MAX_PHOTO_MB = 10;
+
+    const INSTALL_BASE_PRICE = 1000;
+    const INSTALL_KM_PRICE = 15;
+    const INSTALL_MAX_KM = 30;
+
+    const PRODUCTS = [
+      {
+        id: 'oval-color',
+        name: 'Металокерамічний овал з кольоровим портретом',
+        category: 'ceramic',
+        price: 750,
+        desc: 'Вертикальний овал, лише портрет.',
+        mockClass: 'oval',
+        photoMode: 'color',
+        hasPhoto: true,
+        hasText: false,
+        layouts: [{ id: 'photo-only', label: 'Тільки фото' }]
+      },
+      {
+        id: 'ceramic-text',
+        name: 'Металокерамічна табличка з текстом',
+        category: 'ceramic',
+        price: 450,
+        desc: 'Горизонтальна табличка, лише текст.',
+        mockClass: 'rect-18x24-h',
+        photoMode: 'none',
+        hasPhoto: false,
+        hasText: true,
+        layouts: [{ id: 'text-only', label: 'Тільки текст' }]
+      },
+      {
+        id: 'ceramic-text-color',
+        name: 'Металокерамічна табличка з текстом та кольоровим портретом',
+        category: 'ceramic',
+        price: 950,
+        desc: 'Горизонтальна табличка з кольоровим фото та написом.',
+        mockClass: 'rect-18x24-h',
+        photoMode: 'color',
+        hasPhoto: true,
+        hasText: true,
+        layouts: [
+          { id: 'split', label: 'Фото ліворуч + текст праворуч' },
+          { id: 'top-photo', label: 'Фото зверху + текст внизу' }
+        ]
+      },
+      {
+        id: 'alu-text',
+        name: 'Табличка Анодований алюміній з текстом',
+        category: 'alu',
+        price: 350,
+        desc: 'Горизонтальна табличка, лише текст.',
+        mockClass: 'rect-20x30-h',
+        photoMode: 'none',
+        hasPhoto: false,
+        hasText: true,
+        layouts: [{ id: 'text-only', label: 'Тільки текст' }]
+      },
+      {
+        id: 'alu-text-bw',
+        name: 'Табличка Анодований алюміній з текстом та чорно-білим портретом',
+        category: 'alu',
+        price: 650,
+        desc: 'Горизонтальна табличка з Ч/Б портретом та текстом.',
+        mockClass: 'rect-20x30-h',
+        photoMode: 'bw',
+        hasPhoto: true,
+        hasText: true,
+        layouts: [
+          { id: 'split', label: 'Фото ліворуч + текст праворуч' },
+          { id: 'top-photo', label: 'Фото зверху + текст внизу' }
+        ]
+      },
+      {
+        id: 'alu-30x40',
+        name: 'Портрет на анодованому алюмінію 30×40',
+        category: 'alu',
+        price: 800,
+        desc: 'Вертикальний портрет великого формату.',
+        mockClass: 'rect-30x40-v',
+        photoMode: 'color',
+        hasPhoto: true,
+        hasText: false,
+        layouts: [{ id: 'photo-only', label: 'Тільки фото' }]
+      },
+      {
+        id: 'alu-30x60',
+        name: 'Портрет на анодованому алюмінію з текстом 30×60',
+        category: 'alu',
+        price: 1100,
+        desc: 'Вертикальний портрет зверху та текст внизу.',
+        mockClass: 'rect-30x60-v',
+        photoMode: 'color',
+        hasPhoto: true,
+        hasText: true,
+        layouts: [{ id: 'top-photo', label: 'Портрет зверху + текст внизу' }]
+      }
+    ];
+
+    const PICKUP_POINTS = [
+      'Сміла — центр (пункт видачі №1)',
+      'Сміла — мікрорайон Богдана (точка прийому)',
+      'Черкаси — партнерська точка видачі',
+      'Кам’янка — партнерська точка видачі',
+      'Шпола — партнерська точка видачі',
+      'Городище — партнерська точка видачі'
+    ];
+
+    const PORTFOLIO_ITEMS = [
+      { id: 'p1', cat: 'ceramic', title: 'Металокерамічний овал з кольоровим портретом', src: '' },
+      { id: 'p2', cat: 'alu', title: 'Портрет на анодованому алюмінію з текстом 30×60', src: '' }
+    ];
+    // =================================================
+
+    const DEFAULT_SVG_LOGO = `
+      <svg viewBox="0 0 120 146" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="pvGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f0cf88"/>
+            <stop offset="55%" stop-color="#d4a857"/>
+            <stop offset="100%" stop-color="#8e6523"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="60" cy="73" rx="52" ry="66" fill="#171b22" stroke="url(#pvGold)" stroke-width="4"/>
+        <ellipse cx="60" cy="73" rx="45" ry="59" fill="none" stroke="rgba(212,168,87,0.35)" stroke-width="1.2"/>
+        <text x="60" y="83" text-anchor="middle" fill="url(#pvGold)" font-family="Georgia, serif" font-size="42" font-weight="700">ПВ</text>
+      </svg>
+    `;
+
+    const state = {
+      productId: PRODUCTS[0].id,
+      layoutId: PRODUCTS[0].layouts[0].id,
+      photoDataUrl: '',
+      photoName: '',
+      deliveryMode: 'pickup',
+      filterCat: 'all',
+      orderId: 'ORD-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900),
+      cart: loadCart()
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadCart() {
+      try { return JSON.parse(localStorage.getItem('pv_cart') || '[]'); }
+      catch { return []; }
+    }
+
+    function saveCart() {
+      try { localStorage.setItem('pv_cart', JSON.stringify(state.cart)); }
+      catch { /* ігноруємо переповнення localStorage при великих фото */ }
+    }
+
+    function init() {
+      $('headerLogo').innerHTML = DEFAULT_SVG_LOGO;
+      $('footerLogo').innerHTML = DEFAULT_SVG_LOGO;
+      $('pickupSelect').innerHTML = PICKUP_POINTS.map(p => `<option value="${p}">${p}</option>`).join('');
+      renderProducts();
+      bindEvents();
+      selectProduct(PRODUCTS[0].id);
+      renderCartAndSummary();
+      renderGallery();
+    }
+
+    function renderProducts() {
+      $('productList').innerHTML = PRODUCTS.map(p => `
+        <div class="card ${p.id === state.productId ? 'active' : ''}" data-id="${p.id}">
+          <div>
+            <span class="badge">${p.category === 'ceramic' ? 'Металокераміка' : 'Анодований алюміній'}</span>
+            <h3 style="margin-top:8px; font-size:16px;">${p.name}</h3>
+            <p class="muted" style="font-size:13px; margin:0;">${p.desc}</p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="price">${p.price} грн</span>
+            <button type="button" class="small primary" onclick="selectProduct('${p.id}'); location.hash='#order';">Обрати</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectProduct(id) {
+      const prod = PRODUCTS.find(x => x.id === id) || PRODUCTS[0];
+      state.productId = prod.id;
+      state.layoutId = prod.layouts[0].id;
+
+      document.querySelectorAll('#productList .card').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === prod.id);
+      });
+
+      $('layoutSwitch').innerHTML = prod.layouts.map((l, i) => `
+        <button type="button" class="small ${i === 0 ? 'active' : ''}" data-layout="${l.id}">${l.label}</button>
+      `).join('');
+
+      $('layoutSwitch').querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.layoutId = btn.dataset.layout;
+          $('layoutSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+          syncFormVisibility();
+          updatePreview();
+        });
+      });
+
+      syncFormVisibility();
+      updatePreview();
+    }
+
+    function getInstallCalculation() {
+      const installing = $('installToggle').checked;
+      if (!installing) return { active: false, cost: 0, km: 0, roundTripKm: 0, exceeded: false, label: '0 грн' };
+
+      const zone = $('installZone').value;
+      if (zone === 'city') {
+        return { active: true, cost: INSTALL_BASE_PRICE, km: 0, roundTripKm: 0, exceeded: false, label: 'м. Сміла' };
+      }
+
+      const rawKm = Number($('installKm').value || 0);
+      const exceeded = rawKm > INSTALL_MAX_KM || rawKm <= 0;
+      const km = Math.min(Math.max(rawKm, 0), INSTALL_MAX_KM);
+      const roundTripKm = km * 2;
+      const cost = INSTALL_BASE_PRICE + roundTripKm * INSTALL_KM_PRICE;
+      return {
+        active: true,
+        cost,
+        km: rawKm,
+        roundTripKm,
+        exceeded,
+        label: `поза містом (${rawKm} км туди, ${roundTripKm} км в обидва боки)`
+      };
+    }
+
+    function syncFormVisibility() {
+      const prod = PRODUCTS.find(x => x.id === state.productId);
+      const showPhoto = prod.hasPhoto && state.layoutId !== 'text-only';
+      const showText = prod.hasText && state.layoutId !== 'photo-only';
+
+      $('photoWrap').classList.toggle('hidden', !showPhoto);
+      $('textWrap').classList.toggle('hidden', !showText);
+
+      const installing = $('installToggle').checked;
+      $('installFields').classList.toggle('hidden', !installing);
+      $('deliveryWrap').classList.toggle('hidden', installing);
+
+      const outside = $('installZone').value === 'outside';
+      $('kmWrap').classList.toggle('hidden', !outside);
+
+      const rawKm = Number($('installKm').value || 0);
+      const roundTripKm = Math.max(rawKm, 0) * 2;
+      $('roundTripHint').textContent = `Дорога в обидва боки: ${roundTripKm} км (${roundTripKm * INSTALL_KM_PRICE} грн за пробіг + ${INSTALL_BASE_PRICE} грн база).`;
+
+      const warn = $('kmWarning');
+      if (installing && outside && rawKm > INSTALL_MAX_KM) {
+        warn.textContent = `Виїзд для монтажу доступний лише до ${INSTALL_MAX_KM} км від Сміли в один бік.`;
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+
+      const pay = $('paymentSelect');
+      const prevPay = pay.value;
+      if (installing) {
+        pay.innerHTML = `
+          <option value="Передоплата / безготівковий переказ">Передоплата / безготівковий переказ</option>
+          <option value="За домовленістю з майстром">За домовленістю з майстром</option>
+        `;
+      } else if (state.deliveryMode === 'mail') {
+        pay.innerHTML = `
+          <option value="Безготівковий переказ (передоплата)">Безготівковий переказ (передоплата)</option>
+          <option value="Післяплата на пошті">Післяплата на пошті</option>
+        `;
+      } else {
+        pay.innerHTML = `
+          <option value="Безготівковий переказ">Безготівковий переказ</option>
+          <option value="Готівкою у пункті видачі">Готівкою у пункті видачі</option>
+        `;
+      }
+      if ([...pay.options].some(o => o.value === prevPay)) pay.value = prevPay;
+    }
+
+    function updatePreview() {
+      const prod = PRODUCTS.find(x => x.id === state.productId);
+      const isSplit = state.layoutId === 'split';
+      const isBw = prod.photoMode === 'bw';
+      $('mockCard').className = `mock ${prod.mockClass} ${isSplit ? 'split' : ''} ${isBw ? 'bw' : ''}`;
+
+      const showPhoto = prod.hasPhoto && state.layoutId !== 'text-only';
+      const showText = prod.hasText && state.layoutId !== 'photo-only';
+
+      $('mockPhoto').classList.toggle('hidden', !showPhoto);
+      $('mockText').classList.toggle('hidden', !showText);
+
+      if (state.photoDataUrl) {
+        $('mockPhoto').innerHTML = `<img src="${state.photoDataUrl}" alt="Прев'ю" />`;
+      } else {
+        $('mockPhoto').textContent = isBw ? 'Ч/Б фото' : 'Фото';
+      }
+      $('mockText').textContent = $('orderText').value.trim() || 'Текст по набору';
+    }
+
+    function addCurrentToCart() {
+      const prod = PRODUCTS.find(x => x.id === state.productId);
+      const layoutObj = prod.layouts.find(l => l.id === state.layoutId) || prod.layouts[0];
+      const textVal = prod.hasText && state.layoutId !== 'photo-only' ? $('orderText').value.trim() : '';
+      const photoVal = prod.hasPhoto && state.layoutId !== 'text-only' ? state.photoDataUrl : '';
+
+      state.cart.push({
+        uid: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        productId: prod.id,
+        name: prod.name,
+        price: prod.price,
+        layoutLabel: layoutObj.label,
+        text: textVal,
+        photoName: photoVal ? (state.photoName || 'photo.jpg') : '',
+        photoDataUrl: photoVal,
+        qty: 1
+      });
+      saveCart();
+      renderCartAndSummary();
+      $('addCartStatus').textContent = 'Додано в кошик';
+      setTimeout(() => { $('addCartStatus').textContent = ''; }, 2000);
+    }
+
+    function changeQty(uid, delta) {
+      const idx = state.cart.findIndex(i => i.uid === uid);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveCart();
+      renderCartAndSummary();
+    }
+
+    function removeCartItem(uid) {
+      state.cart = state.cart.filter(i => i.uid !== uid);
+      saveCart();
+      renderCartAndSummary();
+    }
+
+    function renderCartAndSummary() {
+      const totalCount = state.cart.reduce((s, i) => s + i.qty, 0);
+      const itemsSum = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      $('navCartCount').textContent = totalCount;
+
+      if (!state.cart.length) {
+        $('cartList').innerHTML = '<div class="muted" style="font-size:13px;">Кошик порожній. Додайте позицію з конструктора.</div>';
+      } else {
+        $('cartList').innerHTML = state.cart.map(item => `
+          <div class="cart-item">
+            <div>
+              <div><strong>${item.name}</strong></div>
+              <div class="muted" style="font-size:12px;">${item.layoutLabel}${item.photoName ? ' · фото: ' + item.photoName : ''}</div>
+              ${item.text ? `<div style="font-size:12px; white-space:pre-line; margin-top:4px;">${item.text}</div>` : ''}
+              <div style="color:var(--accent); font-weight:700; font-size:13px; margin-top:4px;">${item.price * item.qty} грн</div>
+            </div>
+            <div class="cart-controls">
+              <button type="button" class="small" onclick="changeQty('${item.uid}', -1)">−</button>
+              <span class="qty-badge">${item.qty}</span>
+              <button type="button" class="small" onclick="changeQty('${item.uid}', 1)">+</button>
+              <button type="button" class="small" onclick="removeCartItem('${item.uid}')">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const inst = getInstallCalculation();
+      const total = itemsSum + inst.cost;
+
+      let deliveryText = '—';
+      if (inst.active) {
+        deliveryText = `Встановлення (${inst.label})`;
+      } else if (state.deliveryMode === 'pickup') {
+        deliveryText = 'Пункт: ' + $('pickupSelect').value;
+      } else {
+        deliveryText = `${$('carrierSelect').value}: ${$('mailCity').value || 'місто'}, ${$('mailBranch').value || 'відділення'}`;
+      }
+
+      $('sumCount').textContent = totalCount;
+      $('sumItemsPrice').textContent = `${itemsSum} грн`;
+      $('sumDelivery').textContent = deliveryText;
+      $('sumInstall').textContent = `${inst.cost} грн`;
+      $('sumTotal').textContent = `${total} грн`;
+
+      const cartLines = state.cart.length
+        ? state.cart.map((it, idx) =>
+            `${idx + 1}. ${it.name} × ${it.qty} — ${it.price * it.qty} грн (${it.layoutLabel}` +
+            `${it.text ? `, текст: ${it.text.replace(/\n/g, ' / ')}` : ''}` +
+            `${it.photoDataUrl ? ', фото прикріплено' : ''})`
+          )
+        : ['(кошик порожній — оберіть позиції вище)'];
+
+      const lines = [
+        `Замовлення №${state.orderId} — Портрет у Вічності`,
+        'Позиції:',
+        ...cartLines,
+        `Вартість виробів: ${itemsSum} грн`,
+        `Отримання: ${deliveryText}`
+      ];
+      if (inst.active) {
+        lines.push(`Кладовище: ${$('cemeteryName').value || '—'} (${$('cemeterySpot').value || '—'})`);
+        lines.push(`Монтаж комплекту: ${inst.cost} грн (в обидва боки, фотозвіт обов'язковий)`);
+      }
+      lines.push(`Оплата: ${$('paymentSelect').value}`);
+      lines.push(`Разом до сплати: ${total} грн`);
+      lines.push(`Клієнт: ${$('clientName').value || '—'}, ${$('clientPhone').value || '—'}`);
+
+      $('orderOutput').value = lines.join('\n');
+      const blockedByKm = inst.active && $('installZone').value === 'outside' && Number($('installKm').value || 0) > INSTALL_MAX_KM;
+      $('submitOrderBtn').disabled = blockedByKm || state.cart.length === 0;
+    }
+
+    function bindEvents() {
+      $('photoInput').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > MAX_PHOTO_MB * 1024 * 1024) {
+          alert(`Файл перевищує ${MAX_PHOTO_MB} МБ.`);
+          e.target.value = '';
+          return;
+        }
+        state.photoName = f.name;
+        const r = new FileReader();
+        r.onload = () => { state.photoDataUrl = r.result; updatePreview(); };
+        r.readAsDataURL(f);
+      });
+
+      $('addToCartBtn').addEventListener('click', addCurrentToCart);
+      $('clearCartBtn').addEventListener('click', () => { state.cart = []; saveCart(); renderCartAndSummary(); });
+
+      $('deliveryMode').querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.deliveryMode = btn.dataset.mode;
+          $('deliveryMode').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+          $('pickupBox').classList.toggle('hidden', state.deliveryMode !== 'pickup');
+          $('mailBox').classList.toggle('hidden', state.deliveryMode !== 'mail');
+          syncFormVisibility();
+          renderCartAndSummary();
+        });
+      });
+
+      ['installToggle', 'installZone', 'installKm', 'orderText', 'pickupSelect', 'carrierSelect',
+       'mailCity', 'mailBranch', 'cemeteryName', 'cemeterySpot', 'paymentSelect', 'clientName', 'clientPhone']
+        .forEach(id => {
+          $(id).addEventListener('input', () => { syncFormVisibility(); updatePreview(); renderCartAndSummary(); });
+          $(id).addEventListener('change', () => { syncFormVisibility(); updatePreview(); renderCartAndSummary(); });
+        });
+
+      $('copyBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($('orderOutput').value);
+          $('submitStatus').innerHTML = '<span class="ok-text">Текст замовлення скопійовано.</span>';
+        } catch {
+          $('orderOutput').select();
+          document.execCommand('copy');
+          $('submitStatus').innerHTML = '<span class="ok-text">Текст замовлення скопійовано.</span>';
+        }
+      });
+
+      $('submitOrderBtn').addEventListener('click', async () => {
+        if (!state.cart.length) {
+          $('submitStatus').innerHTML = '<span class="warn-text">Спочатку додайте хоча б одну позицію в кошик.</span>';
+          return;
+        }
+        const inst = getInstallCalculation();
+        if (inst.active && $('installZone').value === 'outside' && Number($('installKm').value || 0) > INSTALL_MAX_KM) {
+          $('submitStatus').innerHTML = `<span class="warn-text">Монтаж доступний лише до ${INSTALL_MAX_KM} км від Сміли в один бік.</span>`;
+          return;
+        }
+        if (!ORDER_WEBHOOK_URL) {
+          $('submitStatus').innerHTML = '<span class="warn-text">Адреса приймання ще не підключена. Скопіюйте замовлення та надішліть у Viber/Telegram.</span>';
+          return;
+        }
+
+        const itemsSum = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const firstPhoto = state.cart.find(i => i.photoDataUrl)?.photoDataUrl || state.photoDataUrl || '';
+        $('submitOrderBtn').disabled = true;
+        $('submitStatus').textContent = 'Надсилаємо замовлення...';
+        $('folderLink').classList.add('hidden');
+
+        try {
+          const payload = {
+            orderId: state.orderId,
+            items: state.cart.map(({ photoDataUrl, ...rest }) => rest),
+            photos: state.cart.filter(i => i.photoDataUrl).map((i, idx) => ({
+              index: idx + 1,
+              name: i.photoName || `photo_${idx + 1}.jpg`,
+              dataUrl: i.photoDataUrl
+            })),
+            installCost: inst.cost,
+            installKmOneWay: inst.km,
+            installKmRoundTrip: inst.roundTripKm,
+            totalPrice: itemsSum + inst.cost,
+            clientName: $('clientName').value.trim(),
+            clientPhone: $('clientPhone').value.trim(),
+            summary: $('orderOutput').value,
+            photoDataUrl: firstPhoto
+          };
+          const res = await fetch(ORDER_WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Помилка відправки');
+
+          $('submitStatus').innerHTML = '<span class="ok-text">Замовлення прийнято та збережено.</span>';
+          if (data.folderUrl) {
+            $('folderLink').href = data.folderUrl;
+            $('folderLink').classList.remove('hidden');
+          }
+        } catch (err) {
+          $('submitStatus').innerHTML = `<span class="warn-text">Не вдалося надіслати (${err.message}). Скопіюйте текст вручну.</span>`;
+        } finally {
+          renderCartAndSummary();
+        }
+      });
+
+      $('portfolioFilters').querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterCat = btn.dataset.cat;
+          $('portfolioFilters').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+          renderGallery();
+        });
+      });
+
+      $('addPortfolioInput').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const cat = prompt('Категорія (ceramic або alu):', 'ceramic') === 'alu' ? 'alu' : 'ceramic';
+        const title = prompt('Підпис до фото:', 'Готова робота') || 'Готова робота';
+        const r = new FileReader();
+        r.onload = () => {
+          const custom = loadCustomPortfolio();
+          custom.unshift({ id: 'c_' + Date.now(), cat, title, src: r.result, custom: true });
+          localStorage.setItem('pv_portfolio', JSON.stringify(custom));
+          renderGallery();
+        };
+        r.readAsDataURL(f);
+      });
+    }
+
+    function loadCustomPortfolio() {
+      try { return JSON.parse(localStorage.getItem('pv_portfolio') || '[]'); }
+      catch { return []; }
+    }
+
+    function renderGallery() {
+      const custom = loadCustomPortfolio();
+      const all = [...custom, ...PORTFOLIO_ITEMS].filter(x => state.filterCat === 'all' || x.cat === state.filterCat);
+      $('galleryGrid').innerHTML = all.map(item => `
+        <div class="g-item">
+          ${item.custom ? `<button type="button" class="g-del" onclick="removeCustom('${item.id}')">×</button>` : ''}
+          ${item.src
+            ? `<img src="${item.src}" alt="${item.title}" onclick="openLightbox('${item.src}')" />`
+            : `<div style="height:180px; display:grid; place-items:center; background:#12151b; color:var(--muted); font-size:12px; padding:12px; text-align:center;">Додайте фото через «+ Додати фото роботи» або впишіть URL у PORTFOLIO_ITEMS</div>`
+          }
+          <div class="g-meta">
+            <div><strong>${item.title}</strong></div>
+            <div class="muted">${item.cat === 'ceramic' ? 'Металокераміка' : 'Анодований алюміній'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function removeCustom(id) {
+      const next = loadCustomPortfolio().filter(x => x.id !== id);
+      localStorage.setItem('pv_portfolio', JSON.stringify(next));
+      renderGallery();
+    }
+
+    function openLightbox(src) {
+      $('lightboxImg').src = src;
+      $('lightbox').classList.add('open');
+    }
+
+    init();
+  </script>
+</body>
+</html>
