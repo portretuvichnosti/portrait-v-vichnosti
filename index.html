@@ -311,12 +311,12 @@
             <div class="muted" style="font-size:12px; margin-top:6px;">
               Для комбінованих замовлень та монтажу фінальні реквізити або суму передоплати підтверджує майстер після перевірки макетів.
             </div>
-            <label>Примітки до замовлення (побажання щодо отворів, кріплення, часу)</label>
-            <textarea id="orderNotes" placeholder="Напр. Якщо будемо свердлити самостійно — уточніть розмір, або: без отворів, під клей..."></textarea>
+            <label>Примітки до замовлення</label>
+            <textarea id="orderNotes" placeholder=""></textarea>
             <div class="two-col">
               <div>
-                <label>Ваше ім'я</label>
-                <input type="text" id="clientName" placeholder="Олександр" />
+                <label>Прізвище, ім'я та по батькові</label>
+                <input type="text" id="clientName" placeholder="Напр. Коваленко Олександр Петрович" />
               </div>
               <div>
                 <label>Телефон або Viber / Telegram</label>
@@ -846,7 +846,7 @@
       lines.push(`Оплата: ${$('paymentSelect').value}`);
       if (notes) lines.push(`Примітки: ${notes.replace(/\n/g, ' / ')}`);
       lines.push(`Разом до сплати: ${total} грн`);
-      lines.push(`Клієнт: ${$('clientName').value || '—'}, ${$('clientPhone').value || '—'}`);
+      lines.push(`ПІБ: ${$('clientName').value || '—'}, тел.: ${$('clientPhone').value || '—'}`);
 
       $('orderOutput').value = lines.join('\n');
       const blockedByKm = inst.active && $('installZone').value === 'outside' && Number($('installKm').value || 0) > INSTALL_MAX_KM;
