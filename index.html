@@ -149,6 +149,17 @@
     .mock .text-slot { width: 100%; white-space: pre-line; text-align: center; font-size: 13px; line-height: 1.35; }
     .mock.rect-18x24-h.split .text-slot, .mock.rect-20x30-h.split .text-slot { width: 58%; text-align: left; }
 
+    /* Маркери отворів на макеті */
+    .hole-dot {
+      position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      background: #0f1115; border: 2px solid var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.45); pointer-events: none; z-index: 3;
+    }
+    .hole-dot.v-top { top: 8px; left: 50%; transform: translateX(-50%); }
+    .hole-dot.v-bot { bottom: 8px; left: 50%; transform: translateX(-50%); }
+    .hole-dot.h-left { left: 8px; top: 50%; transform: translateY(-50%); }
+    .hole-dot.h-right { right: 8px; top: 50%; transform: translateY(-50%); }
+
     /* Галерея */
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
@@ -204,6 +215,14 @@
             <div id="layoutSwitchWrap">
               <label>Варіант оформлення</label>
               <div class="seg" id="layoutSwitch"></div>
+            </div>
+            <div id="holesWrap" class="hidden">
+              <label>Отвори для металокераміки</label>
+              <select id="holesSelect">
+                <option value="Без отворів">Без отворів</option>
+                <option value="2 отвори — вертикально">2 отвори — вертикально (верх / низ)</option>
+                <option value="2 отвори — горизонтально">2 отвори — горизонтально (ліво / право)</option>
+              </select>
             </div>
             <div id="photoWrap">
               <label>Фото для позиції (до 10 МБ)</label>
@@ -286,12 +305,14 @@
           </div>
 
           <div class="box">
-            <h2>3. Оплата та контакти</h2>
+            <h2>3. Оплата, примітки та контакти</h2>
             <label>Спосіб оплати за замовлення</label>
             <select id="paymentSelect"></select>
             <div class="muted" style="font-size:12px; margin-top:6px;">
               Для комбінованих замовлень та монтажу фінальні реквізити або суму передоплати підтверджує майстер після перевірки макетів.
             </div>
+            <label>Примітки до замовлення (побажання щодо отворів, кріплення, часу)</label>
+            <textarea id="orderNotes" placeholder="Напр. Якщо будемо свердлити самостійно — уточніть розмір, або: без отворів, під клей..."></textarea>
             <div class="two-col">
               <div>
                 <label>Ваше ім'я</label>
@@ -389,7 +410,7 @@
 
   <script>
     // ================= НАЛАШТУВАННЯ =================
-    const ORDER_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxbJVSU_F4ROBSBwCyZ2gqawgH2Afq5LISb0fURfC1TPj2g7xks-7wzgNWaYFS_khBqKA/exec'; // Вставте ваш URL веб-додатка (/exec)
+    const ORDER_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxbJVSU_F4ROBSBwCyZ2gqawgH2Afq5LISb0fURfC1TPj2g7xks-7wzgNWaYFS_khBqKA/exec';
     const MAX_PHOTO_MB = 10;
 
     const INSTALL_BASE_PRICE = 1000;
@@ -632,9 +653,11 @@
 
     function syncFormVisibility() {
       const prod = PRODUCTS.find(x => x.id === state.productId);
+      const isCeramic = prod.category === 'ceramic';
       const showPhoto = prod.hasPhoto && state.layoutId !== 'text-only';
       const showText = prod.hasText && state.layoutId !== 'photo-only';
 
+      $('holesWrap').classList.toggle('hidden', !isCeramic);
       $('photoWrap').classList.toggle('hidden', !showPhoto);
       $('textWrap').classList.toggle('hidden', !showText);
 
@@ -678,11 +701,18 @@
       if ([...pay.options].some(o => o.value === prevPay)) pay.value = prevPay;
     }
 
+    function getHoleClasses(holesVal) {
+      if (holesVal === '2 отвори — вертикально') return ['v-top', 'v-bot'];
+      if (holesVal === '2 отвори — горизонтально') return ['h-left', 'h-right'];
+      return [];
+    }
+
     function updatePreview() {
       const prod = PRODUCTS.find(x => x.id === state.productId);
       const isSplit = state.layoutId === 'split';
       const isBw = prod.photoMode === 'bw';
-      $('mockCard').className = `mock ${prod.mockClass} ${isSplit ? 'split' : ''} ${isBw ? 'bw' : ''}`;
+      const card = $('mockCard');
+      card.className = `mock ${prod.mockClass} ${isSplit ? 'split' : ''} ${isBw ? 'bw' : ''}`;
 
       const showPhoto = prod.hasPhoto && state.layoutId !== 'text-only';
       const showText = prod.hasText && state.layoutId !== 'photo-only';
@@ -696,6 +726,15 @@
         $('mockPhoto').textContent = isBw ? 'Ч/Б фото' : 'Фото';
       }
       $('mockText').textContent = $('orderText').value.trim() || 'Текст по набору';
+
+      card.querySelectorAll('.hole-dot').forEach(el => el.remove());
+      if (prod.category === 'ceramic') {
+        getHoleClasses($('holesSelect').value).forEach(cls => {
+          const dot = document.createElement('span');
+          dot.className = `hole-dot ${cls}`;
+          card.appendChild(dot);
+        });
+      }
     }
 
     function addCurrentToCart() {
@@ -703,13 +742,16 @@
       const layoutObj = prod.layouts.find(l => l.id === state.layoutId) || prod.layouts[0];
       const textVal = prod.hasText && state.layoutId !== 'photo-only' ? $('orderText').value.trim() : '';
       const photoVal = prod.hasPhoto && state.layoutId !== 'text-only' ? state.photoDataUrl : '';
+      const holesVal = prod.category === 'ceramic' ? $('holesSelect').value : '';
 
       state.cart.push({
         uid: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         productId: prod.id,
+        category: prod.category,
         name: prod.name,
         price: prod.price,
         layoutLabel: layoutObj.label,
+        holes: holesVal,
         text: textVal,
         photoName: photoVal ? (state.photoName || 'photo.jpg') : '',
         photoDataUrl: photoVal,
@@ -748,7 +790,7 @@
           <div class="cart-item">
             <div>
               <div><strong>${item.name}</strong></div>
-              <div class="muted" style="font-size:12px;">${item.layoutLabel}${item.photoName ? ' · фото: ' + item.photoName : ''}</div>
+              <div class="muted" style="font-size:12px;">${item.layoutLabel}${item.holes ? ' · ' + item.holes : ''}${item.photoName ? ' · фото: ' + item.photoName : ''}</div>
               ${item.text ? `<div style="font-size:12px; white-space:pre-line; margin-top:4px;">${item.text}</div>` : ''}
               <div style="color:var(--accent); font-weight:700; font-size:13px; margin-top:4px;">${item.price * item.qty} грн</div>
             </div>
@@ -764,6 +806,7 @@
 
       const inst = getInstallCalculation();
       const total = itemsSum + inst.cost;
+      const notes = $('orderNotes').value.trim();
 
       let deliveryText = '—';
       if (inst.active) {
@@ -783,6 +826,7 @@
       const cartLines = state.cart.length
         ? state.cart.map((it, idx) =>
             `${idx + 1}. ${it.name} × ${it.qty} — ${it.price * it.qty} грн (${it.layoutLabel}` +
+            `${it.holes ? `, отвори: ${it.holes}` : ''}` +
             `${it.text ? `, текст: ${it.text.replace(/\n/g, ' / ')}` : ''}` +
             `${it.photoDataUrl ? ', фото прикріплено' : ''})`
           )
@@ -800,6 +844,7 @@
         lines.push(`Монтаж комплекту: ${inst.cost} грн (в обидва боки, фотозвіт обов'язковий)`);
       }
       lines.push(`Оплата: ${$('paymentSelect').value}`);
+      if (notes) lines.push(`Примітки: ${notes.replace(/\n/g, ' / ')}`);
       lines.push(`Разом до сплати: ${total} грн`);
       lines.push(`Клієнт: ${$('clientName').value || '—'}, ${$('clientPhone').value || '—'}`);
 
@@ -837,7 +882,7 @@
         });
       });
 
-      ['installToggle', 'installZone', 'installKm', 'orderText', 'pickupSelect', 'carrierSelect',
+      ['holesSelect', 'installToggle', 'installZone', 'installKm', 'orderText', 'orderNotes', 'pickupSelect', 'carrierSelect',
        'mailCity', 'mailBranch', 'cemeteryName', 'cemeterySpot', 'paymentSelect', 'clientName', 'clientPhone']
         .forEach(id => {
           $(id).addEventListener('input', () => { syncFormVisibility(); updatePreview(); renderCartAndSummary(); });
@@ -889,6 +934,7 @@
             installKmOneWay: inst.km,
             installKmRoundTrip: inst.roundTripKm,
             totalPrice: itemsSum + inst.cost,
+            notes: $('orderNotes').value.trim(),
             clientName: $('clientName').value.trim(),
             clientPhone: $('clientPhone').value.trim(),
             summary: $('orderOutput').value,
